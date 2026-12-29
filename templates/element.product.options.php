@@ -14,15 +14,16 @@
       {if $option.type == Catalogue::OPTION_RADIO}
       <div class="row">
          <div class="small-12 columns">
-            {* If we only have one required option replace with hidden field *}
-            {if $option.required && count($option.values)===1}
+            {* If we only have one required option replace with hidden field. Not for a group whose Required
+               setting is "Yes, customer must choose" (CubeCart 6.9.0, cubecart/v6#4796): the customer has to set that one. *}
+            {if $option.required && count($option.values)===1 && empty($option.must_choose)}
             <label for="option_{$option.option_id}" class="return">{$option.option_name}</label>
             {$option.values.0.value_name}{if $option.values.0.price} {$option.values.0.symbol}{$option.values.0.price}{/if}
             <input type="hidden" name="productOptions[{$option.option_id}]" id="option_{$option.option_id}" value="{$option.values.0.assign_id}"{if !$CTRL_HIDE_PRICES} data-price="{$option.values.0.decimal_price}" data-price-original="{$option.values.0.decimal_price_original}"{/if}>
             {else}
             <div class="pseudo-label" id="error_option_{$option.option_id}">{$option.option_name}{if $option.required} ({$LANG.common.required}){/if}</div>
             {foreach from=$option.values item=value name=options}
-            <div><input type="radio" name="productOptions[{$option.option_id}]" id="rad_option_{$value.assign_id}" value="{$value.assign_id}" class="nomarg{if $value.absolute_price == '1'} absolute{/if}"{if empty($_POST) && !empty($value.option_default)} checked="checked"{/if}{if !$CTRL_HIDE_PRICES} data-price="{$value.decimal_price}" data-price-original="{$value.decimal_price_original}"{/if}{if $smarty.foreach.options.first} rel="error_option_{$option.option_id}" {if $option.required}required{/if}{/if} data-image="{$value.image}">
+            <div><input type="radio" name="productOptions[{$option.option_id}]" id="rad_option_{$value.assign_id}" value="{$value.assign_id}" class="nomarg{if $value.absolute_price == '1'} absolute{/if}"{if empty($_POST) && !empty($value.option_default) && empty($option.must_choose)} checked="checked"{/if}{if !$CTRL_HIDE_PRICES} data-price="{$value.decimal_price}" data-price-original="{$value.decimal_price_original}"{/if}{if $smarty.foreach.options.first} rel="error_option_{$option.option_id}" {if $option.required}required{/if}{/if} data-image="{$value.image}">
                <label for="rad_option_{$value.assign_id}" class="return">{$value.value_name}{if $value.price} {$value.symbol}{$value.price}{/if}</label>
             </div>
             {/foreach}
@@ -32,8 +33,9 @@
       {elseif $option.type == Catalogue::OPTION_SELECT}
       <div class="row">
          <div class="small-12 columns">
-            {* If we only have one required option replace with hidden field *}
-            {if $option.required && count($option.values)===1}
+            {* If we only have one required option replace with hidden field. Not for a group whose Required
+               setting is "Yes, customer must choose" (CubeCart 6.9.0, cubecart/v6#4796): the customer has to set that one. *}
+            {if $option.required && count($option.values)===1 && empty($option.must_choose)}
             <label for="option_{$option.option_id}" class="return">{$option.option_name}</label>
             {$option.values.0.value_name}{if $option.values.0.price} {$option.values.0.symbol}{$option.values.0.price}{/if}
             <input type="hidden" name="productOptions[{$option.option_id}]" id="option_{$option.option_id}" value="{$option.values.0.assign_id}"{if !$CTRL_HIDE_PRICES} data-price="{$option.values.0.decimal_price}" data-price-original="{$option.values.0.decimal_price_original}"{/if}>
@@ -42,7 +44,7 @@
             <select name="productOptions[{$option.option_id}]" id="option_{$option.option_id}" class="nomarg" {if $option.required}required{/if}>
             <option value="">{$LANG.form.please_select}</option>
             {foreach from=$option.values item=value}
-            <option value="{$value.assign_id}"{if $value.absolute_price == '1'}class="absolute"{/if}{if empty($_POST) && !empty($value.option_default)} selected="selected"{/if}{if !$CTRL_HIDE_PRICES} data-price="{$value.decimal_price}" data-price-original="{$value.decimal_price_original}"{/if} data-image="{$value.image}">{$value.value_name}{if $value.price} {$value.symbol}{$value.price}{/if}</option>
+            <option value="{$value.assign_id}"{if $value.absolute_price == '1'}class="absolute"{/if}{if empty($_POST) && !empty($value.option_default) && empty($option.must_choose)} selected="selected"{/if}{if !$CTRL_HIDE_PRICES} data-price="{$value.decimal_price}" data-price-original="{$value.decimal_price_original}"{/if} data-image="{$value.image}">{$value.value_name}{if $value.price} {$value.symbol}{$value.price}{/if}</option>
             {/foreach}
             </select>
             {/if}
