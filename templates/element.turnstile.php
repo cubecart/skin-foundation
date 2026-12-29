@@ -1,8 +1,13 @@
 {if empty($CONFIG.recaptcha_public_key) || empty($CONFIG.recaptcha_secret_key)}
 <p>{$LANG.form.recaptcha_key_not_set}</p>
 {else}
+{* With $defer the provider script is not printed: the page fetches it when the widget is wanted (cubecart/v6#4798) *}
+{if !empty($defer)}
+<div class="cf-turnstile" id="cf-turnstile{$ga_fid}" data-sitekey="{$CONFIG.recaptcha_public_key}" data-cc-captcha-api="turnstile" data-cc-captcha-callback="onloadTurnstileCallback{$ga_fid}" data-cc-captcha-src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=ccCaptchaOnload&render=explicit"></div>
+{else}
 <div class="cf-turnstile" id="cf-turnstile{$ga_fid}" data-sitekey="{$CONFIG.recaptcha_public_key}"></div>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback{$ga_fid}&render=explicit" async defer></script>
+{/if}
 <script>
 {literal}
 var onloadTurnstileCallback{/literal}{$ga_fid}{literal} = function() {

@@ -30,7 +30,7 @@
             </div>
          </div>
          <div class="hide" id="newsletter_recaptcha">
-         {include file='templates/content.recaptcha.php' ga_fid='Newsletter'}
+         {include file='templates/content.recaptcha.php' ga_fid='Newsletter' defer=true}
          </div>
       </form>
       <div class="hide" id="validate_email">{$LANG.common.error_email_invalid}</div>

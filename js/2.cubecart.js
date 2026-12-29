@@ -610,6 +610,7 @@ jQuery(document).ready(function ($) {
     // -------------------------------
     $("#newsletter_email").on('focus', function () {
         $("#newsletter_recaptcha").slideDown();
+        if (window.ccCaptchaLoad) { window.ccCaptchaLoad(document.getElementById('newsletter_form_box')); }
     });
 
     // -------------------------------
@@ -873,4 +874,51 @@ var stateRequirements = function (zone_status, form_id, target, change) {
         $(form_id).validate();
     }
     return val;
+};
+
+/* Deferred captcha widgets (cubecart/v6#4798).
+   A widget included with defer=true (templates/content.recaptcha.php) prints its container and the
+   function that renders it, but no provider script. The container carries what is needed to fetch it:
+     data-cc-captcha-api       the provider's global: grecaptcha, hcaptcha or turnstile
+     data-cc-captcha-callback  the name of the widget's own render function
+     data-cc-captcha-src       the provider script, with onload=ccCaptchaOnload
+   ccCaptchaLoad(root) renders every such widget inside root. The provider script is added to the page
+   once, however many widgets wait for it, and not at all if a form on the page has loaded it already. */
+window.ccCaptchaLoad = function (root) {
+    var nodes = (root || document).querySelectorAll('[data-cc-captcha-src]');
+    Array.prototype.forEach.call(nodes, function (node) {
+        if (node.getAttribute('data-cc-captcha-state')) return;
+        node.setAttribute('data-cc-captcha-state', 'wanted');
+
+        var render = function () {
+            var fn = window[node.getAttribute('data-cc-captcha-callback')];
+            if (typeof fn !== 'function') return;
+            try {
+                fn();
+                node.setAttribute('data-cc-captcha-state', 'rendered');
+            } catch (e) {
+                if (window.console && console.warn) console.warn('Captcha render failed for #' + node.id, e);
+            }
+        };
+
+        var api = window[node.getAttribute('data-cc-captcha-api')];
+        if (api && typeof api.render === 'function') {
+            render();
+            return;
+        }
+
+        var queue = window.ccCaptchaQueue = window.ccCaptchaQueue || [];
+        queue.push(render);
+        if (window.ccCaptchaOnload) return;
+
+        window.ccCaptchaOnload = function () {
+            var waiting = window.ccCaptchaQueue || [];
+            window.ccCaptchaQueue = [];
+            waiting.forEach(function (fn) { fn(); });
+        };
+        var script = document.createElement('script');
+        script.src = node.getAttribute('data-cc-captcha-src');
+        script.async = true;
+        document.head.appendChild(script);
+    });
 };

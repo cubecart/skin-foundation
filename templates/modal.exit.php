@@ -23,7 +23,7 @@
          </div>
       </div>
       <div id="newsletter_recaptcha">
-         {include file='templates/content.recaptcha.php' ga_fid='newsletter_exit'}
+         {include file='templates/content.recaptcha.php' ga_fid='newsletter_exit' defer=true}
       </div>
    </form>
    <div class="hide" id="validate_email_exit">{$LANG.common.error_email_invalid}</div>
@@ -48,6 +48,7 @@
          if (!from || from.nodeName == "HTML") {
                if(!$.cookie('newsletter_exit')) {
                   $('#newsletter_exit').foundation('reveal', 'open');
+                  if (window.ccCaptchaLoad) { ccCaptchaLoad(document.getElementById('newsletter_exit')); }
                   $.cookie('newsletter_exit', true, { expires: 30, path: '/' });
                }
          }
